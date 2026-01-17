@@ -5,15 +5,19 @@ import { Model } from 'mongoose';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { Product } from './entities/product.entity';
+import type { Express } from 'express';
 
 @Injectable()
 export class ProductsService {
   constructor(
-    @InjectModel(Product.name) private productModel: Model<Product>,
+    @InjectModel(Product.name) private productModel: Model<Product>, // Inject Product Model เข้ามาใช้งาน โดยเก็บไว้ในตัวแปรชื่อ productModel 
   ) {}
 
   // เพิ่มสินค้า
-  async create(createProductDto: CreateProductDto): Promise<Product> {
+  async create(createProductDto: CreateProductDto, file?: Express.Multer.File): Promise<Product> {
+    if (file) {
+      createProductDto.imageUrl = `uploads/products/${file.filename}`;
+    }
     const createdProduct = new this.productModel(createProductDto);
     return createdProduct.save();
   }
